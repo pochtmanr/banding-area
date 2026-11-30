@@ -1,10 +1,10 @@
-# Banding Area: interactive 3D proposal app (Vite + React + R3F → Vercel)
+# Banding Area: interactive 3D proposal app (Vite + React + R3F, static site on a VM)
 
 ## Context
-`/Volumes/RomanSSD/banding-area` has 3 files: `facts.md` (source of truth), `plan.html` (static draft proposal with an SVG layout and a simulator table) and `sim.js` (a pure, seeded storage simulator with 3 strategies: anywhere, height lines, destination lines + pair first). The user wants a polished app on Vercel to show their **bosses**, with the goal of **getting approval for more resources** (space / machine / people). It needs: a to-scale Three.js model of the rooms, animated scenarios, print, desktop + mobile, and one strict design system (pill buttons, rounded corners that share the same centre point).
+`/Volumes/RomanSSD/banding-area` has 3 files: `facts.md` (source of truth), `plan.html` (static draft proposal with an SVG layout and a simulator table) and `sim.js` (a pure, seeded storage simulator with 3 strategies: anywhere, height lines, destination lines + pair first). The user wants a polished app to show their **bosses**, with the goal of **getting approval for more resources** (space / machine / people). It needs: a to-scale Three.js model of the rooms, animated scenarios, print, desktop + mobile, and one strict design system (pill buttons, rounded corners that share the same centre point).
 
 ## Decisions (from the user)
-- Stack: **Vite + React + @react-three/fiber + drei**, deployed as a static site on Vercel. No backend.
+- Stack: **Vite + React + @react-three/fiber + drei**, built to `dist/` and served as a static site by nginx on the VM at https://banding.physics.it.com/. No backend, no Vercel.
 - Pallet: **EUR 1.2 × 0.8 m**. Which face meets the aisle is unknown → **toggle** (short / long), default short.
 - Rooms (widths): **R1 4.5 m, R2 3.7 m, R3 9.35 m**, left to right, divided by columns. All storage faces the same way (forklift aisle at the front).
 - Depth: all rooms share one depth, value **not given** → default **8.0 m, editable, marked "to confirm"**.
@@ -25,7 +25,7 @@ Layout math (example, short face, both walls 0.45 m):
 ## App structure
 ```
 banding-area/
-  index.html, vite.config.js, package.json, vercel.json
+  index.html, vite.config.js, package.json
   facts.md (update: tongue 0.45 m, gap 1.1 m, room widths, decant)
   legacy/plan.html, legacy/sim.js (kept for reference)
   docs/superpowers/specs/2026-11-30-banding-3d-design.md
@@ -68,7 +68,7 @@ The "Print / PDF" button switches to `PrintView`. It renders the canvas to a PNG
 2. Scaffold (`pnpm create vite`, add three, @react-three/fiber, @react-three/drei, zustand, vitest), move the legacy files.
 3. In parallel with subagents (independent, separate folders): **A** sim port + layout engine + tests; **B** design tokens + Shell/UI components; **C** 3D scene (rooms, pallets, forklift, machines, dimensions).
 4. I integrate: Playback, scenarios, KPIs, print, mobile. Then update `facts.md`.
-5. Run on localhost (`pnpm dev`). Vercel deploy only after the user says so (`vercel` preview).
+5. Run on localhost (`pnpm dev`). Deploy to the VM (nginx, https://banding.physics.it.com/) only after the user says so.
 
 ## Verification
 - `vitest`: the engine port matches legacy `sim.js` output for fixed seeds. Layout math is checked against the hand calculations above (2/2/11 lines).
