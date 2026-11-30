@@ -14,17 +14,19 @@ function Tile({ status, label, value, unit, children, meter }) {
   return (
     <div className="kpi" data-status={status}>
       <div className="kpi-label">
-        <span className="kpi-label-text">{label}</span>
-        {status && (
-          <span className="kpi-chip">
-            <span className="sr-only">: </span>
-            {statusWord(status)}
-          </span>
-        )}
+        <span className="kpi-label-text" title={label}>
+          {label}
+        </span>
       </div>
       <div className="kpi-value">
         <span className="num">{value}</span>
         {unit && <span className="kpi-unit">{unit}</span>}
+        {status && (
+          <span className="kpi-chip" title={statusWord(status)}>
+            <span className="sr-only">: </span>
+            {statusWord(status)}
+          </span>
+        )}
       </div>
       {meter != null && (
         <div className="meter" aria-hidden="true">

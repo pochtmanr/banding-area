@@ -335,11 +335,13 @@ button:disabled {
 
 .lang-switch {
   display: flex;
+  align-items: center;
   gap: 2px;
-  padding: 2px;
-  border-radius: 6px;
+  padding: var(--track-pad, 3px);
+  border-radius: 999px;
   background: var(--wash);
   margin-right: var(--s-1);
+  flex: none;
 }
 
 .lang-btn {
@@ -347,9 +349,10 @@ button:disabled {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
-  padding: 0.35em 0.55em;
+  min-width: 2em;
+  padding: 0.4em 0.7em;
   border: none;
-  border-radius: 4px;
+  border-radius: 999px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -415,15 +418,12 @@ button:disabled {
 }
 
 .kpi-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: block;
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  max-width: 100%;
 }
 
 .status-dot {
@@ -437,8 +437,10 @@ button:disabled {
 .kpi-value {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   margin-top: 2px;
+  min-width: 0;
 }
 
 .kpi-value .num {
@@ -462,6 +464,11 @@ button:disabled {
   font-size: var(--fs-sm);
   line-height: 1.35;
   color: var(--muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .kpi-sub strong {
@@ -1708,19 +1715,29 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   }
 }
 
-/* KPI status: a visible word chip in the status colour (not only a dot), and OK values read green */
+/* KPI status: chip sits beside the value so long DE titles never fight it for space */
 .kpi-label-text {
+  display: block;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kpi-chip {
   flex: none;
-  padding: 1px 7px;
+  align-self: center;
+  max-width: 100%;
+  padding: 1px 6px;
   border-radius: 999px;
-  font-size: 0.78em;
+  font-size: 0.7rem;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
   color: var(--status, var(--muted));
   background: color-mix(in srgb, var(--status, var(--muted)) 13%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .kpi[data-status="good"] .kpi-value .num {
   color: var(--green);
