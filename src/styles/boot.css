@@ -1,0 +1,59 @@
+/* Stage messages: 3D chunk failed / no WebGL. The splash itself is inline in index.html. */
+.stage-message {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: max(var(--s5), env(safe-area-inset-top)) max(var(--s5), env(safe-area-inset-right))
+    max(var(--s5), env(safe-area-inset-bottom)) max(var(--s5), env(safe-area-inset-left));
+}
+
+.stage-card {
+  --pad: var(--s5);
+  max-width: 26rem;
+  padding: var(--pad);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  box-shadow: var(--elev);
+  text-align: center;
+}
+
+.stage-card-title {
+  font: 600 var(--fs-lg) / 1.3 var(--font-ui);
+  margin-bottom: var(--s2);
+}
+
+.stage-card-body {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-wrap: pretty;
+}
+
+.stage-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.stage-btn {
+  font: 500 var(--fs-sm) / 1.2 var(--font-ui);
+  color: var(--graphite);
+  background: var(--wash-strong);
+  border: 0;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.stage-btn:hover {
+  background: var(--line-strong);
+}
+
+.stage-btn-primary {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.stage-btn-primary:hover {
+  background: var(--accent-hover);
+}

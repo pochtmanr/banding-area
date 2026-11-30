@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" aria-busy="true">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#E4E6E3" />
+    <meta name="color-scheme" content="light" />
+    <title>Banding area — capacity plan</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2323272B'/><rect x='7' y='9' width='18' height='14' rx='2' fill='%23F2C230'/></svg>" />
+    <!-- Critical splash CSS: paints before any JS or stylesheet arrives. Colours mirror src/styles/tokens.css. -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #e4e6e3;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      #boot {
+        --p: 0.08;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100%;
+        box-sizing: border-box;
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+        background: #e4e6e3;
+        color: #23272b;
+        font: 400 15px/1.45 "Barlow", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+          Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-align: center;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        opacity: 1;
+        transition:
+          opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+          visibility 0s linear 0s;
+      }
+      #boot.is-out {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+          visibility 0s linear 320ms;
+      }
+      #boot .boot-mark {
+        display: block;
+        width: 52px;
+        height: 52px;
+        margin-bottom: 10px;
+      }
+      #boot .boot-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: 0.005em;
+      }
+      #boot .boot-sub {
+        margin: 0;
+        font-size: 13px;
+        color: #5d635f;
+      }
+      #boot .boot-bar {
+        position: relative;
+        width: 168px;
+        max-width: 60vw;
+        height: 4px;
+        margin-top: 18px;
+        border-radius: 2px;
+        background: rgb(35 39 43 / 0.1);
+        overflow: hidden;
+        /* own layer: Safari keeps the fill crisp while it scales */
+        transform: translateZ(0);
+      }
+      #boot .boot-fill {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: #111316;
+        transform-origin: 0 50%;
+        transform: scaleX(var(--p));
+        transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      #boot .boot-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+        transform: translateX(-100%);
+        animation: boot-shimmer 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      #boot .boot-status {
+        min-height: 1.45em;
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: #5d635f;
+        font-variant-numeric: tabular-nums;
+      }
+      /* Reserved space, so nothing shifts when it appears. CSS reveals it even if JS never arrives. */
+      #boot .boot-slow {
+        min-height: 1.45em;
+        margin: 0;
+        font-size: 12px;
+        color: #23272b;
+        opacity: 0;
+        animation: boot-reveal 0s linear 8s forwards;
+      }
+      #boot.is-slow .boot-slow {
+        opacity: 1;
+      }
+      #boot .boot-noscript {
+        max-width: 28em;
+        margin: 18px 0 0;
+        font-size: 14px;
+      }
+      @keyframes boot-shimmer {
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @keyframes boot-reveal {
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot,
+        #boot.is-out,
+        #boot .boot-fill {
+          transition: none;
+        }
+        #boot .boot-bar::after {
+          animation: none;
+          display: none;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        #boot .boot-bar,
+        #boot .boot-status,
+        #boot .boot-slow {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot">
+      <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="#23272B" />
+        <rect x="7" y="9" width="18" height="14" rx="2" fill="#F2C230" />
+      </svg>
+      <h1 class="boot-title">Banding area</h1>
+      <p class="boot-sub">Capacity plan</p>
+      <div
+        class="boot-bar"
+        role="progressbar"
+        aria-label="Loading the planner"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="8"
+      >
+        <div class="boot-fill"></div>
+      </div>
+      <p class="boot-status" aria-live="polite">Loading…</p>
+      <p class="boot-slow">Slow connection, still loading…</p>
+      <noscript>
+        <p class="boot-noscript">This planner needs JavaScript. Please enable it in your browser settings and reload the page.</p>
+      </noscript>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

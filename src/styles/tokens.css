@@ -1,0 +1,95 @@
+/* Design tokens — warehouse-floor vocabulary. Mirrors src/theme.js. */
+:root {
+  /* palette */
+  --concrete: #e4e6e3;
+  --paper: #fafbfa;
+  --paper-glass: rgb(250 251 250 / 0.86);
+  --graphite: #23272b;
+  --steel: #3c5a73;
+  --tape: #f2c230; /* floor-tape yellow: 3D scene only, never UI chrome */
+  /* UI accent: black and white. Primary action + active state = near-black with white text. */
+  --ink: #111316;
+  --accent: var(--ink);
+  --accent-hover: #2c3035;
+  --on-accent: #ffffff;
+  --accent-soft: #e4e6e8; /* quiet highlight: flags, selected rows */
+  --muted: #6a706c;
+  --red: #c8402f;
+  --green: #2f8a4e;
+  --amber: #9a6a00; /* status only (load 85–100%); text-safe on paper */
+  --line: rgb(35 39 43 / 0.12);
+  --line-strong: rgb(35 39 43 / 0.22);
+  --wash: rgb(35 39 43 / 0.05); /* quiet fill for tracks and inputs */
+  --wash-strong: rgb(35 39 43 / 0.09);
+
+  /* type */
+  --font-ui: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-num: 2rem;
+
+  /* spacing */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  /* one elevation, floating panels only */
+  --elev: 0 1px 2px rgb(35 39 43 / 0.08), 0 8px 24px -6px rgb(35 39 43 / 0.18);
+
+  /* focus */
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
+
+  /*
+   * Concentric radii ("share the centre"): inner radius = outer radius − the padding between them,
+   * so every nested corner arc is drawn from the same centre point.
+   *   panel → card → control → segment
+   */
+  --r-panel: 28px;
+  --pad-panel: 12px;
+  --r-card: max(0px, calc(var(--r-panel) - var(--pad-panel))); /* 16 */
+  --pad-card: 10px;
+  --r-ctl: max(0px, calc(var(--r-card) - var(--pad-card))); /* 6 */
+  --pad-ctl: 3px;
+  --r-seg: max(0px, calc(var(--r-ctl) - var(--pad-ctl))); /* 3 */
+
+  /* pill tracks: a track that holds pills is the pill radius + its own padding (same rule, outwards) */
+  --track-pad: 4px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+
+  color-scheme: light;
+}
+
+@media (max-width: 1023.98px) {
+  :root {
+    --r-panel: 24px;
+    --pad-panel: 12px;
+    --pad-card: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}
+
+/* Pill buttons — the user's rule. */
+button,
+.pill {
+  --py: 0.5em;
+  --px: 1em;
+  --pill: calc(var(--py) + 0.5lh);
+  --r: var(--pill);
+  padding: var(--py) var(--px);
+  gap: max(var(--py), var(--px) - (1lh - 1cap) / 2);
+  border-radius: var(--r);
+}

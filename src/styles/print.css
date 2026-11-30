@@ -1,0 +1,820 @@
+/*
+ * Print report: 3 A4 landscape pages.
+ * Screen: full-screen preview overlay, each page a paper sheet at real size (297 x 210 mm with the 10 mm
+ * page margin drawn as padding), scaled down with `zoom` on narrow windows (set from JS as --zoom).
+ * Print: each sheet is exactly the printable area (277 x 190 mm), so the footer always sits at the bottom
+ * and nothing can spill onto an extra page.
+ */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+.report {
+  /* paper palette: solid colours, darker greys than the screen UI so they survive a laser printer */
+  --p-ink: #1d2124;
+  --p-muted: #4c5350;
+  --p-faint: #7b827e;
+  --p-rule: #a7ada9;
+  --p-rule-strong: #1d2124;
+  --p-fill: #f1f2f0;
+  --p-fill-strong: #e3e5e2;
+  --p-hair: 0.5pt;
+  --p-red: #b8321f;
+  --p-amber: #8f5f00;
+  --p-green: #23753f;
+
+  color: var(--p-ink);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  orphans: 3;
+  widows: 3;
+}
+
+.report [data-status="bad"] {
+  --st: var(--p-red);
+}
+.report [data-status="warn"] {
+  --st: var(--p-amber);
+}
+.report [data-status="good"] {
+  --st: var(--p-green);
+}
+
+/* ---------- screen preview ---------- */
+.print-view {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #c9ccc8;
+  padding: 0 16px 32px;
+}
+
+.print-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 -16px 20px;
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, calc((100% - 297mm) / 2)) 10px;
+  background: var(--paper-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.print-toolbar-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.print-toolbar-text strong {
+  color: var(--graphite);
+  font-weight: 600;
+}
+
+.print-toolbar .row {
+  align-items: center;
+}
+
+.print-state:not(:empty)::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 6px;
+  vertical-align: -0.08em;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--graphite);
+  border-radius: 50%;
+  animation: print-spin 0.8s linear infinite;
+}
+
+@keyframes print-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print-state:not(:empty)::before {
+    animation: none;
+  }
+}
+
+.report {
+  zoom: var(--zoom, 1);
+}
+
+.pg {
+  display: flex;
+  flex-direction: column;
+  width: 297mm;
+  height: 210mm;
+  margin: 0 auto 10mm;
+  padding: 10mm;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 10px 30px -10px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- page frame: header strip, body, footer ---------- */
+.pg-head {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+  padding-bottom: 2.2mm;
+  border-bottom: 1.2pt solid var(--p-rule-strong);
+}
+
+.pg-kicker {
+  font: 600 7pt / 1.2 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+
+.pg-title h2 {
+  margin-top: 0.6mm;
+  font: 600 15pt / 1.05 var(--font-num);
+  letter-spacing: 0.01em;
+}
+
+.pg-meta {
+  flex: none;
+  text-align: right;
+  font-size: 8pt;
+  line-height: 1.35;
+  color: var(--p-muted);
+}
+
+.pg-meta-s {
+  font-weight: 600;
+  color: var(--p-ink);
+}
+
+.pg-body {
+  --fit: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 4mm;
+  font-size: calc(9pt * var(--fit));
+}
+
+.pg-foot {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6mm;
+  margin-top: 3mm;
+  padding-top: 1.6mm;
+  border-top: var(--p-hair) solid var(--p-rule);
+  font-size: 7pt;
+  color: var(--p-muted);
+}
+
+.pg-foot > :first-child {
+  flex: 1;
+}
+
+.pg-credit {
+  font-style: italic;
+}
+
+/* ---------- shared type ---------- */
+.report h1 {
+  font: 600 2.6em / 1 var(--font-num);
+  letter-spacing: -0.005em;
+}
+
+.report h3 {
+  margin: 0 0 0.6em;
+  padding-bottom: 0.35em;
+  border-bottom: var(--p-hair) solid var(--p-rule);
+  font: 600 1.05em / 1.2 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-ink);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.report * + h3 {
+  margin-top: 1.4em;
+}
+
+.report strong {
+  font-weight: 600;
+}
+
+/* status word + dot: reads in greyscale too */
+.pstat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.15em 0.6em 0.2em 0.45em;
+  border: var(--p-hair) solid var(--st, var(--p-rule));
+  border-radius: 1em;
+  font: 600 0.82em / 1.1 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--st, var(--p-ink));
+}
+
+.pstat-dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--st, var(--p-ink));
+}
+
+/* ---------- page 1: summary ---------- */
+.p1 {
+  display: flex;
+  flex-direction: column;
+  gap: 5mm;
+  height: 100%;
+}
+
+.p1-lead .p-lead {
+  max-width: 190mm;
+  margin-top: 1.6mm;
+  font-size: 1.25em;
+  line-height: 1.35;
+  color: var(--p-muted);
+}
+
+.pks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4mm;
+}
+
+.pk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2mm;
+  padding: 3mm 3.5mm 3.2mm;
+  border: var(--p-hair) solid var(--p-rule);
+  border-top: 2.2pt solid var(--st, var(--p-ink));
+  break-inside: avoid;
+}
+
+.pk-label {
+  font-size: 0.9em;
+  font-weight: 500;
+  color: var(--p-muted);
+}
+
+.pk-value {
+  font: 600 2.9em / 1 var(--font-num);
+  color: var(--p-ink);
+}
+
+.pk-unit {
+  font: 400 0.36em / 1 var(--font-ui);
+  color: var(--p-muted);
+}
+
+.pk-sub {
+  margin: 0;
+  font-size: 0.92em;
+  line-height: 1.35;
+  color: var(--p-ink);
+}
+
+.p1-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112mm;
+  gap: 7mm;
+}
+
+.p1-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5mm;
+}
+
+.ask {
+  padding: 3.5mm 4.5mm 4mm;
+  background: var(--p-fill);
+  border-left: 2.2pt solid var(--p-ink);
+  break-inside: avoid;
+}
+
+.ask h3 {
+  border-bottom-color: var(--p-rule);
+}
+
+.ask-list {
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: 1.08em;
+  line-height: 1.4;
+}
+
+.ask-list li + li {
+  margin-top: 0.45em;
+}
+
+.ask-list li::marker {
+  font: 600 1em var(--font-num);
+}
+
+.scenario-box {
+  break-inside: avoid;
+}
+
+.scenario-sub {
+  margin: -0.2em 0 0.4em;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+.scenario-box p {
+  line-height: 1.45;
+}
+
+.thumb {
+  margin: 0;
+  break-inside: avoid;
+}
+
+.thumb-frame {
+  aspect-ratio: 200 / 152;
+  border: var(--p-hair) solid var(--p-rule);
+  background: #fff;
+  overflow: hidden;
+}
+
+.thumb-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.thumb figcaption {
+  margin-top: 1.6mm;
+  font-size: 0.86em;
+  line-height: 1.35;
+  color: var(--p-muted);
+}
+
+.thumb figcaption strong {
+  color: var(--p-ink);
+}
+
+.plan-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 8mm;
+  background: repeating-linear-gradient(-45deg, var(--p-fill) 0 6px, #fff 6px 12px);
+  color: var(--p-muted);
+  text-align: center;
+  font-size: 1.05em;
+  line-height: 1.5;
+}
+
+.plan-empty span {
+  padding: 3mm 5mm;
+  background: #fff;
+  border: var(--p-hair) solid var(--p-rule);
+}
+
+/* ---------- page 2: floor plan ---------- */
+.p2 {
+  display: grid;
+  grid-template-columns: 200mm minmax(0, 1fr);
+  gap: 6mm;
+  height: 100%;
+}
+
+.plan {
+  margin: 0;
+}
+
+.plan-frame {
+  position: relative;
+  width: 200mm;
+  height: 152mm;
+  border: var(--p-hair) solid var(--p-rule-strong);
+  background: #fff;
+  overflow: hidden;
+}
+
+.plan-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill; /* same aspect ratio as the capture: keeps the scale bar exact */
+}
+
+.scalebar {
+  position: absolute;
+  left: 4mm;
+  bottom: 3.5mm;
+  z-index: 1;
+  width: var(--bar);
+  padding: 1.4mm 0 0;
+  font-size: 7pt;
+}
+
+.scalebar::before {
+  content: "";
+  position: absolute;
+  inset: -1.2mm -2.5mm -1mm;
+  background: rgb(255 255 255 / 0.88);
+  z-index: -1;
+}
+
+.scalebar-track {
+  display: flex;
+  height: 1.6mm;
+  border: var(--p-hair) solid var(--p-ink);
+}
+
+.scalebar-track span {
+  flex: 1;
+}
+
+.scalebar-track span:nth-child(odd) {
+  background: var(--p-ink);
+}
+
+.scalebar-labels {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.6mm -0.6em 0;
+  font-weight: 600;
+  color: var(--p-ink);
+}
+
+.p2-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 3.2mm;
+  font-size: 0.92em;
+}
+
+.legend h3 {
+  margin-bottom: 0.5em;
+  font-size: 1em;
+}
+
+.lg-group {
+  break-inside: avoid;
+}
+
+.lg-dests,
+.lg-list,
+.lg-flows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lg-dests {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1mm 2mm;
+}
+
+.lg-dests li {
+  display: flex;
+  align-items: center;
+  gap: 1.4mm;
+  font: 600 1.05em / 1.2 var(--font-num);
+  letter-spacing: 0.02em;
+}
+
+.lg-chip {
+  flex: none;
+  width: 3.4mm;
+  height: 3.4mm;
+  border-radius: 0.6mm;
+  background: var(--c);
+  box-shadow: inset 0 0 0 0.25pt rgb(0 0 0 / 0.35);
+}
+
+.lg-list li,
+.lg-flows li {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  line-height: 1.25;
+}
+
+.lg-list li + li,
+.lg-flows li + li {
+  margin-top: 0.9mm;
+}
+
+.lg-sw {
+  flex: none;
+  width: 6.5mm;
+  height: auto;
+}
+
+.lg-flow-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4mm;
+  height: 4mm;
+  border-radius: 50%;
+  background: #3c5a73; /* steel, as the flow markers on the floor */
+  color: #fff;
+  font: 600 7pt / 1 var(--font-num);
+}
+
+.titleblock {
+  margin-top: auto;
+  width: 100%;
+  border-collapse: collapse;
+  border: 1pt solid var(--p-rule-strong);
+  font-size: 0.86em;
+  line-height: 1.25;
+  break-inside: avoid;
+}
+
+.titleblock th,
+.titleblock td {
+  padding: 0.9mm 1.8mm;
+  border-bottom: var(--p-hair) solid var(--p-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.titleblock tr:last-child th,
+.titleblock tr:last-child td {
+  border-bottom: 0;
+}
+
+.titleblock th {
+  width: 34%;
+  border-right: var(--p-hair) solid var(--p-rule);
+  font-weight: 500;
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+
+.titleblock td {
+  font-weight: 600;
+}
+
+/* ---------- page 3: rules, method, assumptions ---------- */
+.p3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.12fr) minmax(0, 0.9fr);
+  gap: 6.5mm;
+  height: 100%;
+}
+
+.p3-col {
+  min-width: 0;
+}
+
+.p3-col + .p3-col {
+  padding-left: 6.5mm;
+  margin-left: -3.25mm;
+  border-left: var(--p-hair) solid var(--p-rule);
+}
+
+.prules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  line-height: 1.38;
+}
+
+.prules li {
+  display: flex;
+  gap: 2.2mm;
+  break-inside: avoid;
+}
+
+.prule-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  margin-top: 0.05em;
+  border: var(--p-hair) solid var(--p-ink);
+  border-radius: 50%;
+  font: 600 0.95em / 1 var(--font-num);
+}
+
+.pconfirm {
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.38;
+}
+
+.pconfirm li {
+  break-inside: avoid;
+}
+
+.pconfirm li + li {
+  margin-top: 0.55em;
+}
+
+.pconfirm li::marker {
+  color: var(--p-faint);
+}
+
+/* strategy table + settings, inside the report */
+.report .table-wrap {
+  overflow: visible;
+  border-radius: 0;
+}
+
+.report .table {
+  font-size: 0.9em;
+  border-top: 1pt solid var(--p-rule-strong);
+  border-bottom: 1pt solid var(--p-rule-strong);
+}
+
+.report .table th,
+.report .table td {
+  padding: 0.55em 0.5em;
+  border-bottom: var(--p-hair) solid var(--p-rule);
+}
+
+.report .table thead th {
+  font-size: 0.88em;
+  color: var(--p-muted);
+  border-bottom: var(--p-hair) solid var(--p-rule-strong);
+}
+
+.report .table td {
+  font: 500 1.12em / 1.15 var(--font-num);
+}
+
+.report .table tr {
+  break-inside: avoid;
+}
+
+.report .table tr.is-best th,
+.report .table tr.is-best td {
+  color: var(--p-green);
+  background: var(--p-fill);
+}
+
+.report .table tr.is-best th {
+  color: var(--p-ink);
+  box-shadow: inset 2pt 0 0 var(--p-green);
+}
+
+.report .note {
+  margin-top: 0.8em;
+  padding: 0.6em 0.8em;
+  border-radius: 0;
+  background: var(--p-fill);
+  box-shadow: none;
+  border-left: 2pt solid var(--st, var(--p-rule));
+  font-size: 0.92em;
+  line-height: 1.38;
+  break-inside: avoid;
+}
+
+.report .hint {
+  margin-top: 0.6em;
+  font-size: 0.86em;
+  line-height: 1.35;
+  color: var(--p-muted);
+}
+
+.report .table-settings {
+  border-bottom: 0;
+}
+
+.report .table-settings th {
+  width: 36%;
+  padding-left: 0;
+  font-weight: 500;
+  color: var(--p-muted);
+  vertical-align: top;
+}
+
+.report .table-settings td {
+  text-align: left;
+  font: 400 1em / 1.3 var(--font-ui);
+  white-space: normal;
+  vertical-align: top;
+}
+
+/* "Use the Print / PDF button" note, shown only when the app is printed without the report */
+.print-fallback {
+  display: none;
+}
+
+/* ---------- paper ---------- */
+@media print {
+  html,
+  body,
+  #root,
+  .app {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .stage,
+  .shell,
+  .print-toolbar,
+  #boot {
+    display: none !important;
+  }
+
+  .app:not([data-printing]) .print-fallback {
+    display: block;
+    padding: 20mm;
+    font: 400 12pt / 1.5 var(--font-ui);
+    color: #1d2124;
+  }
+
+  .print-fallback strong {
+    display: block;
+    margin-bottom: 4mm;
+    font: 600 20pt / 1.1 var(--font-num);
+  }
+
+  .print-view {
+    position: static;
+    overflow: visible;
+    padding: 0;
+    background: none;
+  }
+
+  .report {
+    zoom: 1 !important;
+  }
+
+  .report,
+  .report * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  /* keep the coloured insets that are drawn with box-shadow */
+  .report .table tr.is-best th {
+    box-shadow: inset 2pt 0 0 var(--p-green);
+  }
+
+  .lg-chip {
+    box-shadow: inset 0 0 0 0.25pt rgb(0 0 0 / 0.35);
+  }
+
+  .pg {
+    width: 277mm;
+    height: 189.5mm; /* a hair under the 190 mm printable height: rounding never adds a page */
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+  }
+
+  .pg:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

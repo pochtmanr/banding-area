@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banding area: storage plan</title>
+<style>
+  :root{
+    --bg:#f4f2ee; --ink:#1d1d1b; --muted:#6b6a66; --line:#d8d4cc; --card:#fff;
+    --amber:#f2a900; --red:#c8402f; --red-soft:#fbe3df; --green:#2f8a4e; --green-soft:#dff1e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:40px 24px 80px}
+  header{border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:24px}
+  .tag{display:inline-block;background:var(--amber);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;margin-bottom:10px}
+  h1{font-size:34px;line-height:1.15;margin:0 0 8px}
+  h2{font-size:22px;margin:48px 0 12px;display:flex;gap:10px;align-items:baseline}
+  h2 .n{font-size:13px;font-weight:700;color:#fff;background:var(--ink);padding:2px 8px}
+  p{margin:0 0 12px;max-width:780px}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);padding:20px;margin:12px 0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.grid3{grid-template-columns:1fr}}
+  svg{width:100%;height:auto;display:block} svg text{font-family:inherit}
+  .bad{border-top:5px solid var(--red)} .good{border-top:5px solid var(--green)} .meh{border-top:5px solid var(--amber)}
+  .verdict{font-weight:800;font-size:15px;margin:6px 0 4px}
+  ol.rules{counter-reset:r;list-style:none;padding:0;margin:0}
+  ol.rules li{counter-increment:r;position:relative;padding:14px 16px 14px 60px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+  ol.rules li::before{content:counter(r);position:absolute;left:16px;top:12px;width:30px;height:30px;background:var(--amber);font-weight:800;display:grid;place-items:center}
+  ol.rules b{display:block}
+  .calc{display:grid;grid-template-columns:300px 1fr;gap:28px}
+  @media(max-width:820px){.calc{grid-template-columns:1fr}}
+  label{display:block;font-size:14px;margin-bottom:14px}
+  label span{display:flex;justify-content:space-between;font-weight:600}
+  label small{display:block;color:var(--muted);font-weight:400}
+  input[type=range]{width:100%;accent-color:var(--ink)}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  tr.win td{background:var(--green-soft);font-weight:700}
+  .bar{height:14px;background:#eee;margin-top:4px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .warn{background:var(--red-soft);border-left:5px solid var(--red);padding:12px 16px;margin-top:12px}
+  .ok{background:var(--green-soft);border-left:5px solid var(--green);padding:12px 16px;margin-top:12px}
+  .q li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="tag">Draft 2 · random arrivals</div>
+  <h1>Store by destination line, and pair straight away</h1>
+  <p class="muted">Destinations arrive at random, often 5–7 of the same one in a row, and drivers can bring several destinations at once. So nothing here depends on the arrival order. It's only about where a pallet goes once it's banded.</p>
+</header>
+
+<h2><span class="n">1</span> Your question: destination lines, or 3-lines and 4-lines?</h2>
+<p>When you stack, you always need a <b>specific</b> pallet: "the DUS4 3 for this DUS4 4". So a good line is one where the pallet at the front is always the one you want.</p>
+<div class="grid3">
+  <div class="card bad">
+    <b>3-lines and 4-lines</b>
+    <svg viewBox="0 0 300 120"><g font-size="12" font-weight="700" text-anchor="middle">
+      <text x="10" y="16" text-anchor="start" font-weight="400" fill="#6b6a66">3-line (front →)</text>
+      <rect x="10" y="24" width="80" height="34" fill="#fff3d1" stroke="#b07a00"/><text x="50" y="46">DUS4 3</text>
+      <rect x="95" y="24" width="80" height="34" fill="#fff3d1" stroke="#b07a00"/><text x="135" y="46">FRA7 3</text>
+      <rect x="180" y="24" width="80" height="34" fill="#fbe3df" stroke="#c8402f" stroke-width="2"/><text x="220" y="46">SCN2 3</text>
+      <text x="10" y="84" text-anchor="start" font-weight="400" fill="#c8402f">need DUS4 3 → move 2 away and back</text>
+    </g></svg>
+    <div class="verdict" style="color:var(--red)">Worst option</div>
+    <span class="muted">Every line is mixed destinations, so you dig almost every time. In the simulation it's even worse than "anywhere free".</span>
+  </div>
+  <div class="card meh">
+    <b>Destination lines, 3s and 4s mixed</b>
+    <svg viewBox="0 0 300 120"><g font-size="12" font-weight="700" text-anchor="middle">
+      <text x="10" y="16" text-anchor="start" font-weight="400" fill="#6b6a66">DUS4 line (front →)</text>
+      <rect x="10" y="24" width="80" height="34" fill="#e1ebf5" stroke="#2c5d8f"/><text x="50" y="46">DUS4 3</text>
+      <rect x="95" y="24" width="80" height="34" fill="#e1ebf5" stroke="#2c5d8f"/><text x="135" y="46">DUS4 4</text>
+      <text x="10" y="84" text-anchor="start" font-weight="400" fill="#6b6a66">a 3 and a 4 in one line = a finished</text>
+      <text x="10" y="100" text-anchor="start" font-weight="400" fill="#6b6a66">pair that's just waiting</text>
+    </g></svg>
+    <div class="verdict" style="color:#b07a00">Only if you're not pairing</div>
+    <span class="muted">If the line holds both heights, the pair should already have been stacked. Fix that with rule 1 below.</span>
+  </div>
+  <div class="card good">
+    <b>Destination lines + pair straight away</b>
+    <svg viewBox="0 0 300 120"><g font-size="12" font-weight="700" text-anchor="middle">
+      <text x="10" y="16" text-anchor="start" font-weight="400" fill="#6b6a66">DUS4 line (front →)</text>
+      <rect x="10" y="24" width="80" height="34" fill="#dff1e5" stroke="#2f8a4e"/><text x="50" y="46">DUS4 4</text>
+      <rect x="95" y="24" width="80" height="34" fill="#dff1e5" stroke="#2f8a4e"/><text x="135" y="46">DUS4 4</text>
+      <rect x="180" y="24" width="80" height="34" fill="#dff1e5" stroke="#2f8a4e" stroke-width="2"/><text x="220" y="46">DUS4 4</text>
+      <text x="10" y="84" text-anchor="start" font-weight="400" fill="#2f8a4e">a 3 arrives → take the front 4 → stack</text>
+    </g></svg>
+    <div class="verdict" style="color:var(--green)">Zero digging</div>
+    <span class="muted">If you pair as soon as both heights exist, a destination only ever has 3s waiting <i>or</i> 4s waiting, never both. So the destination line is automatically one height, and the front pallet is always right.</span>
+  </div>
+</div>
+
+<h2><span class="n">2</span> The rules</h2>
+<ol class="rules">
+  <li><b>Pair first.</b>When a pallet is banded, check: is its partner (same destination, other height) waiting? If yes, stack them now. Never put a pallet into storage while its partner is in storage.</li>
+  <li><b>One line = one destination.</b>A storage line holds only one destination. Because of rule 1, it will only ever hold one height too, so whatever is at the front is the one you need.</li>
+  <li><b>Lines aren't fixed: use a clip-on sign.</b>The first pallet of a destination takes any empty line, and you hang its sign (DUS4). When the line is empty, the sign comes off and the line is free again. A destination that sends 7 in a row just takes a second line.</li>
+  <li><b>Only banded pallets go into storage.</b>A doubled spot (back-to-back, no machine gap) is fine for storage, but front and back must be the same destination, so it works as a 2-deep line.</li>
+  <li><b>Clear the drop row first.</b>The single-row spots in Room 1 are only for arriving and banding. Empty them before anything else, so a driver bringing 5–7 pallets can always drop.</li>
+  <li><b>No empty line left?</b>Only then, put the pallet in front of the line with the fewest pallets. That costs you 2 extra moves later. If this happens often, the area has fewer lines than active destinations, and that's the number to show managers.</li>
+</ol>
+
+<h2><span class="n">3</span> Layout: rooms become lines</h2>
+<div class="card">
+<svg viewBox="0 0 1000 440" role="img" aria-label="Layout with storage lines">
+  <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="5" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9z" fill="#1d1d1b"/></marker></defs>
+  <text x="20" y="22" font-size="13" font-weight="700">FROM STATION 1 (any mix, runs of 5–7)</text>
+  <path d="M60 30 L60 56" stroke="#1d1d1b" stroke-width="2.5" marker-end="url(#ar)"/>
+
+  <!-- ROOM 1 -->
+  <rect x="15" y="60" width="370" height="340" fill="#fff" stroke="#1d1d1b" stroke-width="2"/>
+  <text x="30" y="86" font-size="16" font-weight="800">ROOM 1</text>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <text x="105" y="110" fill="#6b6a66" font-weight="400">DROP + BAND (single row)</text>
+    <rect x="40" y="120" width="130" height="56" fill="#fff3d1" stroke="#b07a00"/><text x="105" y="153">drop 1</text>
+    <rect x="40" y="182" width="130" height="56" fill="#fff3d1" stroke="#b07a00"/><text x="105" y="215">drop 2</text>
+    <rect x="40" y="244" width="130" height="56" fill="#fff3d1" stroke="#b07a00"/><text x="105" y="277">drop 3</text>
+    <rect x="40" y="306" width="130" height="56" fill="#fff3d1" stroke="#b07a00"/><text x="105" y="339">drop 4</text>
+    <text x="200" y="245" fill="#1d1d1b" transform="rotate(-90 200 245)">MACHINE A</text>
+    <text x="300" y="110" fill="#6b6a66" font-weight="400">STORAGE: 4 lines × 2 deep</text>
+    <g>
+      <rect x="230" y="120" width="65" height="56" fill="#dff1e5" stroke="#2f8a4e"/><rect x="300" y="120" width="65" height="56" fill="#dff1e5" stroke="#2f8a4e"/><text x="297" y="153">FRA7 · FRA7</text>
+      <rect x="230" y="182" width="65" height="56" fill="#dff1e5" stroke="#2f8a4e"/><rect x="300" y="182" width="65" height="56" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><text x="262" y="215">SCN2</text>
+      <rect x="230" y="244" width="65" height="56" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><rect x="300" y="244" width="65" height="56" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><text x="297" y="277" fill="#999">free line</text>
+      <rect x="230" y="306" width="65" height="56" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><rect x="300" y="306" width="65" height="56" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><text x="297" y="339" fill="#999">free line</text>
+    </g>
+  </g>
+  <text x="30" y="390" font-size="12" fill="#6b6a66">front = forklift side · sign on each line</text>
+
+  <g fill="#1d1d1b"><rect x="389" y="60" width="14" height="14"/><rect x="389" y="386" width="14" height="14"/><rect x="687" y="60" width="14" height="14"/><rect x="687" y="386" width="14" height="14"/></g>
+
+  <!-- ROOM 2 -->
+  <rect x="407" y="60" width="276" height="340" fill="#fff" stroke="#1d1d1b" stroke-width="2"/>
+  <text x="420" y="86" font-size="16" font-weight="800">ROOM 2 · STACK + BAND</text>
+  <text x="420" y="104" font-size="12" fill="#6b6a66">3 down, 4 on top, line up, Bander B bands</text>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <rect x="420" y="120" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="449" y="165">stack</text>
+    <rect x="484" y="120" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="513" y="165">stack</text>
+    <rect x="548" y="120" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="577" y="165">stack</text>
+    <rect x="612" y="120" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="641" y="165">stack</text>
+    <rect x="420" y="214" width="250" height="40" fill="#f4f2ee"/><text x="545" y="239">MACHINE B</text>
+    <rect x="420" y="268" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="449" y="313">stack</text>
+    <rect x="484" y="268" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="513" y="313">stack</text>
+    <rect x="548" y="268" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="577" y="313">stack</text>
+    <rect x="612" y="268" width="58" height="80" fill="#e1ebf5" stroke="#2c5d8f"/><text x="641" y="313">stack</text>
+  </g>
+  <text x="420" y="378" font-size="12" fill="#6b6a66">Any free spot. Stacks leave fast, so it never stores.</text>
+
+  <!-- ROOM 3 -->
+  <rect x="705" y="60" width="280" height="340" fill="#fff" stroke="#1d1d1b" stroke-width="2"/>
+  <text x="718" y="86" font-size="16" font-weight="800">ROOM 3 · STORAGE</text>
+  <text x="718" y="104" font-size="12" fill="#6b6a66">5 lines × 2 deep (shape to confirm)</text>
+  <g font-size="11" font-weight="700" text-anchor="middle">
+    <g transform="translate(718,120)">
+      <rect x="0" y="0" width="48" height="110" fill="#dff1e5" stroke="#2f8a4e"/><rect x="0" y="114" width="48" height="110" fill="#dff1e5" stroke="#2f8a4e"/><text x="24" y="116" transform="rotate(-90 24 116)">DUS4 · DUS4</text>
+      <rect x="52" y="0" width="48" height="110" fill="#dff1e5" stroke="#2f8a4e"/><rect x="52" y="114" width="48" height="110" fill="#dff1e5" stroke="#2f8a4e"/><text x="76" y="116" transform="rotate(-90 76 116)">DUS4 · DUS4</text>
+      <rect x="104" y="0" width="48" height="110" fill="#dff1e5" stroke="#2f8a4e"/><rect x="104" y="114" width="48" height="110" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><text x="128" y="60" transform="rotate(-90 128 60)">LCY3</text>
+      <rect x="156" y="0" width="48" height="110" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><rect x="156" y="114" width="48" height="110" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/>
+      <rect x="208" y="0" width="48" height="110" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/><rect x="208" y="114" width="48" height="110" fill="#fff" stroke="#bbb" stroke-dasharray="3 3"/>
+    </g>
+  </g>
+  <text x="718" y="378" font-size="12" fill="#6b6a66">DUS4 sent 4 in a row → it took 2 lines.</text>
+
+  <path d="M545 400 L545 432" stroke="#1d1d1b" stroke-width="2.5" marker-end="url(#ar)"/>
+  <text x="560" y="430" font-size="13" font-weight="700">TO OUTBOUND</text>
+</svg>
+<p class="muted" style="margin-top:8px">Room 1 storage (4 lines × 2) plus Room 3 (5 × 2) gives <b>9 lines, 18 spots</b>. "LCY3" is just an example code. The simulator below starts with these numbers.</p>
+</div>
+
+<h2><span class="n">4</span> Simulator: test it with random arrivals</h2>
+<p>The simulator runs 2,000 random pallets through each storage method and counts forklift moves. Every method gets exactly the same arrivals. Every method also follows "pair first", which flatters "anywhere free" compared with real life today.</p>
+<div class="card calc">
+  <div>
+    <label><span>Active destinations <output id="oD"></output></span><input id="D" type="range" min="3" max="13" value="6"></label>
+    <label><span>Max same destination in a row <output id="oR"></output></span><input id="R" type="range" min="1" max="10" value="7"></label>
+    <label><span>How shuffled 3s and 4s are <output id="oX"></output></span><input id="X" type="range" min="1" max="5" value="3"><small>1 = almost always 3 then 4 · 5 = long runs like 4,4,4,4,3,…</small></label>
+    <label><span>Storage lines <output id="oL"></output></span><input id="L" type="range" min="2" max="16" value="9"></label>
+    <label><span>Pallets per line (depth) <output id="oK"></output></span><input id="K" type="range" min="1" max="6" value="2"></label>
+    <label><span>Random seed <output id="oS"></output></span><input id="S" type="range" min="1" max="50" value="7"></label>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Method</th><th>Times you dig<br>(of pallets fetched)</th><th>Digging moves<br>per 100 stacks</th><th>Forklift moves<br>per stack</th><th>Area full<br>(no spot)</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div id="simNote"></div>
+    <p class="muted" style="font-size:13px;margin-top:12px">Peak pallets waiting in storage: <b id="peak"></b> (spots available: <b id="cap"></b>). The minimum is 3 moves per stack: store one pallet, then bring both to the stack spot.</p>
+  </div>
+</div>
+
+<h2><span class="n">5</span> What the simulator shows so far</h2>
+<div class="card">
+<ul class="q">
+  <li><b>Destination lines + pair first = 0 digging</b>, as long as there are at least as many lines as active destinations.</li>
+  <li><b>3-lines and 4-lines are the worst.</b> They dig more often than just putting pallets anywhere.</li>
+  <li><b>More lines beat deeper lines.</b> 9 lines × 2 deep works. 3 lines × 5 deep digs about 10% of the time even with good rules. When you double spots, keep each front-and-back pair to one destination.</li>
+  <li><b>About 11–12 pallets wait at the worst moment</b> with 6 destinations and runs of 7. Your 18 storage spots are enough if they're organised in lines.</li>
+</ul>
+</div>
+
+<h2><span class="n">6</span> Still to confirm</h2>
+<div class="card">
+<ol class="q">
+  <li><b>Room 3 shape:</b> how many lines, and how deep? I guessed 5 × 2.</li>
+  <li><b>Room 1:</b> are there really only 4 drop spots when the right side is doubled? With runs of 7 that's tight. Rule 5 matters a lot here.</li>
+  <li><b>Arrival rate:</b> 6 destinations × one every 5 min = 72 pallets/hr. At 2–3 min per banding, one machine can't keep up. Counting one real hour would settle it.</li>
+  <li><b>Usual destination codes,</b> so the signs and drawings use real names.</li>
+</ol>
+</div>
+
+</main>
+<script src="sim.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const ids = ["D","R","X","L","K","S"];
+function update(){
+  const v = Object.fromEntries(ids.map(k=>[k, +$(k).value]));
+  ids.forEach(k=>$("o"+k).textContent = v[k]);
+  const r = BandSim.compare({ n:2000, dests:v.D, maxRun:v.R, mix:v.X, lanes:v.L, depth:v.K, seed:v.S });
+  const rows = Object.values(r);
+  const best = Math.min(...rows.map(x=>x.movesPerStack));
+  const maxDig = Math.max(1, ...rows.map(x=>x.digPct));
+  $("tb").innerHTML = rows.map(x=>`<tr class="${x.movesPerStack===best?'win':''}">
+    <td>${x.label}</td>
+    <td>${x.digPct.toFixed(0)}%<div class="bar"><i style="width:${x.digPct/maxDig*100}%;background:${x.digPct<1?'var(--green)':'var(--red)'}"></i></div></td>
+    <td>${Math.round(100*x.digMoves/Math.max(x.stacks,1))}</td>
+    <td>${x.movesPerStack.toFixed(2)}</td>
+    <td>${x.jams}</td></tr>`).join("");
+  $("peak").textContent = Math.max(...rows.map(x=>x.maxUsed));
+  $("cap").textContent = v.L*v.K;
+  const d = r.dest;
+  let note = "";
+  if (d.jams) note = `<div class="warn"><b>The area overflows.</b> ${d.jams} pallets had no spot at all. You need more storage spots for this mix.</div>`;
+  else if (d.mixed) note = `<div class="warn"><b>Not enough lines for ${v.D} destinations.</b> ${d.mixed} times a pallet had to go into another destination's line. Add lines (shallower and wider) rather than depth.</div>`;
+  else note = `<div class="ok"><b>Destination lines never dig with this setup.</b> "Anywhere free" needs ${Math.round(100*r.anywhere.digMoves/r.anywhere.stacks)} extra moves per 100 stacks, and 3/4-lines need ${Math.round(100*r.height.digMoves/r.height.stacks)}. At 1–2 min a move, that's time you get back.</div>`;
+  $("simNote").innerHTML = note;
+}
+ids.forEach(k=>$(k).addEventListener("input", update));
+update();
+</script>
+</body>
+</html>
