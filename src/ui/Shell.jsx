@@ -6,8 +6,10 @@ import { useMediaQuery } from "./hooks.js";
 import KpiStrip from "./KpiStrip.jsx";
 import SimControls from "./SimControls.jsx";
 import Toolbar from "./Toolbar.jsx";
+import MobileTop from "./MobileTop.jsx";
 import Panel from "./Panel.jsx";
-import BottomSheet from "./BottomSheet.jsx";
+import MobileDock from "./MobileDock.jsx";
+import PanelDialog from "./PanelDialog.jsx";
 import { markMenuPrint } from "./PrintView.jsx";
 
 function TitleBlock({ scenario }) {
@@ -30,6 +32,17 @@ function TitleBlock({ scenario }) {
   );
 }
 
+// Mobile/tablet: top strip, scenario dock at the bottom, Story/Numbers/Settings in a centered dialog.
+function MobileChrome({ model, scenario }) {
+  return (
+    <>
+      <MobileTop scenario={scenario} />
+      <MobileDock model={model} />
+      <PanelDialog model={model} />
+    </>
+  );
+}
+
 // Presenter shortcuts: Space play/pause, arrows step, 1–4 scenario.
 function useShortcuts() {
   useEffect(() => {
@@ -38,7 +51,7 @@ function useShortcuts() {
       const t = e.target;
       if (t.closest?.("input, textarea, select, button, [role=tab], [role=radio], [contenteditable=true], .print-view")) return;
       const st = useStore.getState();
-      if (st.printing) return;
+      if (st.printing || document.querySelector("dialog[open]")) return;
       if (e.key === " " || e.key === "k") {
         e.preventDefault();
         if (st.step >= PLAYBACK_N) st.setStep(0);
@@ -87,16 +100,21 @@ export default function Shell() {
   const desktop = useMediaQuery("(min-width: 1024px)");
   const scenario = useStore((s) => s.scenario);
   const printing = useStore((s) => s.printing);
+  const panelOpen = useStore((s) => s.panelOpen);
   const t = useT();
   useShortcuts();
+  // The mobile dialog flag can be set from shared code (KPI "Adjust", lane click); it means nothing on desktop.
+  useEffect(() => {
+    if (desktop && panelOpen) useStore.getState().setPanelOpen(false);
+  }, [desktop, panelOpen]);
   usePrintShortcut();
 
   return (
     <>
       <div className="shell" data-layout={desktop ? "desktop" : "mobile"} inert={printing}>
-        <TitleBlock scenario={scenario} />
         {desktop ? (
           <>
+            <TitleBlock scenario={scenario} />
             <aside className="side-panel floating" aria-label={t("shell.panelAria")}>
               <Panel model={model} />
             </aside>
@@ -111,21 +129,7 @@ export default function Shell() {
             </div>
           </>
         ) : (
-          <>
-            <div className="top-right">
-              <Toolbar compact />
-            </div>
-            <BottomSheet
-              peek={
-                <>
-                  <KpiStrip kpis={model.kpis} ops={model.ops} compact />
-                  <SimControls model={model} compact />
-                </>
-              }
-            >
-              <Panel model={model} />
-            </BottomSheet>
-          </>
+          <MobileChrome model={model} scenario={scenario} />
         )}
       </div>
       <div className="print-fallback" aria-hidden="true">

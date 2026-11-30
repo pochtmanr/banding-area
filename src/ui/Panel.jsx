@@ -5,7 +5,7 @@ import Story from "./Story.jsx";
 import Numbers from "./Numbers.jsx";
 import Settings from "./Settings.jsx";
 
-// Tabs + tab content. Used by the desktop side panel and the mobile sheet.
+// Tabs + tab content. Used by the desktop side panel (the mobile dialog has its own tabs: PanelDialog.jsx).
 export default function Panel({ model }) {
   const panel = useStore((s) => s.panel);
   const setPanel = useStore((s) => s.setPanel);

@@ -32,6 +32,14 @@ export const SCENARIOS = [
   { id: "invest", n: 4, strategy: "best", ops: { activeDests: 7, maxRun: 7, mix: 4 }, dims: { extraLanes: 4 } },
 ];
 
+// Mobile dock: the two numbers that tell each scenario's point (keys read in src/ui/MobileDock.jsx).
+export const SCENARIO_FOCUS = {
+  today: ["digging", "load"],
+  rules: ["diggingDrop", "drive"],
+  peak: ["load", "bandings"],
+  invest: ["load", "storage"],
+};
+
 export function scenarioCopy(id, t) {
   const s = SCENARIOS.find((x) => x.id === id);
   if (!s) return null;
@@ -90,13 +98,13 @@ export const useStore = create((set, get) => ({
     }),
   clearReserved: () => set({ reserved: {} }),
   selectedLane: null, // Room 3 line clicked in the 3D view (opens its reservation picker)
-  selectLane: (id) => set({ selectedLane: id, panel: "story", sheetOpen: true }),
+  selectLane: (id) => set({ selectedLane: id, panel: "story", panelOpen: true }),
   hover: null, // pallet under the pointer: { d, h, info, flag, x, y, z }
   setHover: (hover) => set({ hover }),
   focusDest: null, // destination picked in the 3D view (index) or null
   setShowDestPaths: (showDestPaths) => set({ showDestPaths }),
   setFocusDest: (d) => set((st) => ({ focusDest: st.focusDest === d ? null : d })),
-  sheetOpen: false,
+  panelOpen: false, // mobile: the centered Story / Numbers / Settings dialog
   panel: "story", // story | numbers | settings
   capture: null, // set by the Scene: () => PNG data URL of a top-down render (used by print)
   setCapture: (capture) => set({ capture }),
@@ -111,8 +119,8 @@ export const useStore = create((set, get) => ({
   setSpeed: (speed) => set({ speed }),
   setView: (view) => set({ view }),
   setPanel: (panel) => set({ panel }),
-  setSheetOpen: (sheetOpen) => set({ sheetOpen }),
-  setPrinting: (printing) => set({ printing }),
+  setPanelOpen: (panelOpen) => set({ panelOpen }),
+  setPrinting: (printing) => set(printing ? { printing, panelOpen: false } : { printing }),
   reset: () => set(applyScenario(SCENARIOS.find((s) => s.id === get().scenario))),
 }));
 

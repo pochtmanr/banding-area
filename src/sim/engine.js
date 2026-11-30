@@ -14,26 +14,66 @@ export function rng(seed) {
   };
 }
 
-export function arrivals(n, dests, maxRun, mix, seed) {
+// Pallet arrivals at the banding area, modelled on how station 1 really works (facts.md):
+//   - Every active destination is its own build stream. Station 1 builds ALL active destinations in parallel,
+//     each one sends a pallet about every `intervalMin` minutes (own random phase, +-30% jitter), in the order
+//     3, 4, 3, 4 ... So pallets of different destinations interleave; no destination is "shipped" in one block.
+//   - Same height twice in a row (3,3 or 4,4): now and then one pallet of a stream is held back at the build
+//     station and comes out 1..`mix` pallets later. Its partner then arrives without it (4,4) and it arrives
+//     after its own next twin (3,3). The extra pallet waits for its partner and takes a spot.
+//     `mix` ("how shuffled 3s and 4s are") = how far a pallet can be held back AND how often it happens:
+//     mix 1 = almost always 3,4,3,4 (rare single swaps), mix 5 = frequent swaps, up to 5 pallets late.
+//     Because a held pallet only moves later in its own stream, each destination's 3s and 4s stay balanced
+//     (never more than about `mix` pallets of one height ahead), so stacks always complete.
+//   - Driver drops: the trucks from station 1 do not bring pallets one by one. Each trip takes every pallet that
+//     is ready (oldest first, any destinations) up to `maxRun` pallets and unloads them together, in any order.
+//     `maxRun` = most pallets in one drop (burstiness). maxRun 1 = pallets come one by one in build order.
+// Signature and output order are unchanged for callers: n pallets {id, d, h, t}, id = arrival index,
+// t = arrival (drop) time in minutes. Deterministic for a given seed. `opts.intervalMin` only scales t.
+export const HOLD_BASE = 0.04; // chance a pallet is held back, per unit of mix (mix 3 -> 12%)
+export function arrivals(n, dests, maxRun, mix, seed, { intervalMin = 5 } = {}) {
   const r = rng(seed);
-  const bags = Array.from({ length: dests }, () => []);
-  const next = (d) => {
-    if (!bags[d].length) {
-      const b = [];
-      for (let i = 0; i < mix; i++) b.push(3, 4);
-      for (let i = b.length - 1; i > 0; i--) {
-        const j = Math.floor(r() * (i + 1));
-        [b[i], b[j]] = [b[j], b[i]];
-      }
-      bags[d] = b;
+  const D = Math.max(1, Math.floor(dests) || 1);
+  const K = Math.max(1, Math.floor(mix) || 1);
+  const B = Math.max(1, Math.floor(maxRun) || 1);
+  const I = intervalMin > 0 ? intervalMin : 5;
+  const pHold = Math.min(0.5, HOLD_BASE * K);
+
+  // 1. build streams: pallet i of destination d is ready at phase + i*I (+ jitter, + hold-back)
+  const per = Math.ceil(n / D) + 2 * K + 4;
+  const ready = [];
+  for (let d = 0; d < D; d++) {
+    const phase = r() * I;
+    for (let i = 0; i < per; i++) {
+      let t = phase + i * I + (r() - 0.5) * 0.6 * I; // jitter < I/2 never reorders a stream by itself
+      if (r() < pHold) t += (1 + Math.floor(r() * K) + 0.5) * I; // held back 1..K pallets
+      ready.push({ d, h: i % 2 ? 4 : 3, t });
     }
-    return bags[d].pop();
-  };
+  }
+  ready.sort((a, b) => a.t - b.t || a.d - b.d);
+
+  // 2. driver drops: a trip about every (mean drop / pallet rate) minutes takes up to B ready pallets
+  const meanGap = (B + 1) / 2 / (D / I);
   const out = [];
-  while (out.length < n) {
-    const d = Math.floor(r() * dests);
-    const run = 1 + Math.floor(r() * maxRun);
-    for (let i = 0; i < run && out.length < n; i++) out.push({ id: out.length, d, h: next(d) });
+  let k = 0;
+  let tTrip = 0;
+  while (out.length < n && k < ready.length) {
+    tTrip += meanGap * (0.5 + r());
+    const drop = [];
+    while (drop.length < B && k < ready.length && ready[k].t <= tTrip) drop.push(ready[k++]);
+    // unload in any order across destinations, but a destination's own pallets keep their build order
+    const order = drop.map((p) => p.d);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const byDest = new Map();
+    for (const p of drop) (byDest.get(p.d) || byDest.set(p.d, []).get(p.d)).push(p);
+    for (const d of order) {
+      const p = byDest.get(d).shift();
+      if (out.length >= n) break;
+      out.push({ id: out.length, d: p.d, h: p.h, t: Math.round(tTrip * 100) / 100 });
+    }
   }
   return out;
 }
@@ -129,7 +169,7 @@ export function run(strategy, opts) {
 }
 
 export function compare(o) {
-  const list = arrivals(o.n || 2000, o.dests, o.maxRun, o.mix, o.seed || 1);
+  const list = o.list || arrivals(o.n || 2000, o.dests, o.maxRun, o.mix, o.seed || 1);
   const out = {};
   for (const k of Object.keys(STRATEGIES)) out[k] = { label: STRATEGIES[k].label, ...run(k, { ...o, list }) };
   return out;

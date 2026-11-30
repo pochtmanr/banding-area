@@ -3,9 +3,9 @@ import { useT } from "../i18n/index.js";
 import Icon from "./Icon.jsx";
 import Segmented from "./Segmented.jsx";
 
-const SPEEDS = [0.5, 1, 2, 4];
+export const SPEEDS = [0.5, 1, 2, 4];
 
-function caption(ev, codes, layout, t) {
+export function caption(ev, codes, layout, t) {
   if (!ev) return t("player.idle");
   const code = codes[ev.p.d] ?? `D${ev.p.d + 1}`;
   const pallet = `${code} ${ev.p.h === 4 ? t("player.palletBig") : t("player.palletSmall")}`;
@@ -46,36 +46,68 @@ function caption(ev, codes, layout, t) {
   }
 }
 
-export default function SimControls({ model, compact = false }) {
+// Playback state shared by the desktop player and the mobile dock.
+export function usePlayback(model) {
   const step = useStore((s) => s.step);
   const playing = useStore((s) => s.playing);
   const speed = useStore((s) => s.speed);
   const codes = useStore((s) => s.destCodes);
   const { setStep, setPlaying, setSpeed } = useStore.getState();
-  const t = useT();
   const done = step >= PLAYBACK_N;
-  const ev = step > 0 ? model.playback.events?.[step - 1] : null;
+  const evs = model.playback.events || [];
+  const ev = step > 0 ? evs[step - 1] : null;
   let mv = 0,
     m = 0,
     st = 0;
-  const evs = model.playback.events || [];
   for (let i = 0; i < Math.min(step, evs.length); i++) {
     mv += evs[i].moves || 0;
     m += evs[i].metres || 0;
     if (evs[i].type === "stack" || evs[i].type === "dig") st++;
   }
-
   const togglePlay = () => {
     if (done) setStep(0);
     setPlaying(!playing || done);
   };
+  const scrubTo = (v) => {
+    setPlaying(false);
+    setStep(v);
+  };
+  return { step, playing, speed, codes, done, ev, mv, m, st, togglePlay, scrubTo, setStep, setPlaying, setSpeed };
+}
+
+export function playLabel(p, t) {
+  return p.playing ? t("player.pause") : p.done ? t("player.replay") : t("player.play");
+}
+
+export function playIcon(p) {
+  return p.playing ? "pause" : p.done ? "restart" : "play";
+}
+
+export default function SimControls({ model }) {
+  const p = usePlayback(model);
+  const { step, speed, codes, done, ev, mv, m, st, togglePlay, scrubTo, setStep, setPlaying, setSpeed } = p;
+  const t = useT();
+
+  const scrubInput = (
+    <input
+      type="range"
+      min={0}
+      max={PLAYBACK_N}
+      step={1}
+      value={step}
+      onChange={(e) => scrubTo(+e.target.value)}
+      aria-label={t("player.scrubAria")}
+      aria-valuetext={t("player.scrubValue", { step, total: PLAYBACK_N })}
+      style={{ "--p": `${(step / PLAYBACK_N) * 100}%` }}
+    />
+  );
 
   return (
-    <section className={`player${compact ? " player-compact" : ""}`} aria-label={t("player.aria")}>
+    <section className="player" aria-label={t("player.aria")}>
       <div className="player-buttons">
-        <button type="button" className="btn btn-primary player-play" onClick={togglePlay} aria-label={playing ? t("player.pause") : done ? t("player.replay") : t("player.play")}>
-          <Icon name={playing ? "pause" : done ? "restart" : "play"} />
-          {!compact && <span>{playing ? t("player.pause") : done ? t("player.replay") : t("player.play")}</span>}
+        <button type="button" className="btn btn-primary player-play" onClick={togglePlay} aria-label={playLabel(p, t)}>
+          <Icon name={playIcon(p)} />
+          <span>{playLabel(p, t)}</span>
         </button>
         <button type="button" className="icon-btn" aria-label={t("player.back")} onClick={() => { setPlaying(false); setStep(Math.max(0, step - 1)); }} disabled={step <= 0}>
           <Icon name="back" />
@@ -89,20 +121,7 @@ export default function SimControls({ model, compact = false }) {
       </div>
 
       <div className="scrub">
-        <input
-          type="range"
-          min={0}
-          max={PLAYBACK_N}
-          step={1}
-          value={step}
-          onChange={(e) => {
-            setPlaying(false);
-            setStep(+e.target.value);
-          }}
-          aria-label={t("player.scrubAria")}
-          aria-valuetext={t("player.scrubValue", { step, total: PLAYBACK_N })}
-          style={{ "--p": `${(step / PLAYBACK_N) * 100}%` }}
-        />
+        {scrubInput}
         <div className="scrub-meta">
           <span className="num scrub-count">
             {step}

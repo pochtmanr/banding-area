@@ -171,8 +171,8 @@ export function readInsets(el, w, h) {
   const css = { top: v("top"), right: v("right"), bottom: v("bottom"), left: v("left") };
   let def;
   if (w >= 1024) def = { top: 80, right: 0, bottom: 90, left: Math.min(420, w * 0.3) };
-  else if (w < 768) def = { top: 80, right: 0, bottom: h * 0.4, left: 0 };
-  else def = { top: 80, right: 0, bottom: 110, left: 0 };
+  else if (w < 768) def = { top: 72, right: 0, bottom: 148, left: 0 };
+  else def = { top: 72, right: 0, bottom: 148, left: 0 };
   const out = {};
   for (const k of Object.keys(def)) out[k] = css[k] ?? def[k];
   // never let the free area collapse

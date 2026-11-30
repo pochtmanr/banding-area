@@ -15,6 +15,7 @@ const SLOW_AFTER_MS = 8000; // show the "slow connection" hint
 const GIVE_UP_AFTER_MS = 25000; // reveal the UI anyway; the stage keeps its own skeleton
 const FONT_TIMEOUT_MS = 3000; // fonts use font-display: swap, never block on them for long
 const FADE_MS = 320;
+const APP_THEME_COLOR = "#E4E6E3"; // the app's html/body background in index.html
 
 const hasDOM = typeof window !== "undefined" && typeof document !== "undefined";
 const done = new Set();
@@ -69,7 +70,10 @@ function dismiss() {
   const root = el();
   if (!root) return;
   root.setAttribute("aria-hidden", "true");
+  // Removing aria-busy also drops the navy html/body background the splash uses (see index.html).
   document.documentElement.removeAttribute("aria-busy");
+  // The splash is navy; the app is concrete. Hand the browser chrome back to the app colour.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", APP_THEME_COLOR);
   const remove = () => root.remove();
   if (reducedMotion()) return remove();
   // Let the bar visibly reach 100% before fading.

@@ -45,6 +45,20 @@ const P = {
       <path d="M8 4v12M12 4v12" />
     </g>
   ),
+  chevronUp: <path d="M5 12l5-5 5 5" />,
+  chevronLeft: <path d="M12 5l-5 5 5 5" />,
+  chevronRight: <path d="M8 5l5 5-5 5" />,
+  story: <path d="M3.5 4.5c2.2-.6 4.4-.3 6.5 1v10.5c-2.1-1.3-4.3-1.6-6.5-1zM16.5 4.5c-2.2-.6-4.4-.3-6.5 1v10.5c2.1-1.3 4.3-1.6 6.5-1z" />,
+  numbers: <path d="M4 16V9.5M8 16V5M12 16v-8M16 16V3.5M3 16.5h14" />,
+  sliders: <path d="M4 6h7M15 6h1M4 14h1M9 14h7M13 4v4M7 12v4" />,
+  chevronDown: <path d="M5 8l5 5 5-5" />,
+  more: (
+    <g fill="currentColor" stroke="none">
+      <circle cx="10" cy="4.5" r="1.6" />
+      <circle cx="10" cy="10" r="1.6" />
+      <circle cx="10" cy="15.5" r="1.6" />
+    </g>
+  ),
 };
 
 export default function Icon({ name, size = 18 }) {

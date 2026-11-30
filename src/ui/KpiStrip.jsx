@@ -2,11 +2,11 @@ import { int, dec, pct, loadStatus, storageStatus, statusWord } from "./format.j
 import { useStore } from "../state/store.js";
 import { useT } from "../i18n/index.js";
 
-// Open Settings at the Machines list (desktop side panel or the mobile sheet).
+// Open Settings at the Machines list (desktop side panel or the mobile dialog).
 function openMachines() {
   const st = useStore.getState();
   st.setPanel("settings");
-  st.setSheetOpen(true);
+  st.setPanelOpen(true);
   requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("machines")?.scrollIntoView({ behavior: "smooth", block: "start" })));
 }
 
@@ -40,6 +40,7 @@ function Tile({ status, label, value, unit, children, meter }) {
 }
 
 // The resource case in four numbers. `kpis` from useModel().
+// `compact` = dense row (print / small spaces).
 export default function KpiStrip({ kpis, ops, compact = false }) {
   const t = useT();
   const load = loadStatus(kpis.machineLoad);
