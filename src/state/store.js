@@ -51,6 +51,23 @@ export function scenarioCopy(id, t) {
   };
 }
 
+// Desktop layout choices survive a reload (per browser).
+const pref = (k, d) => {
+  try {
+    const v = localStorage.getItem(`banding.${k}`);
+    return v == null ? d : JSON.parse(v);
+  } catch {
+    return d;
+  }
+};
+const savePref = (k, v) => {
+  try {
+    localStorage.setItem(`banding.${k}`, JSON.stringify(v));
+  } catch {
+    /* private mode: keep it for this visit only */
+  }
+};
+
 const base = { dims: { ...DEFAULT_DIMS }, ops: { ...DEFAULT_OPS } };
 
 const clampCount = (n) => Math.max(1, Math.min(MACHINE_LIMIT, Math.round(n) || 1));
@@ -98,14 +115,24 @@ export const useStore = create((set, get) => ({
     }),
   clearReserved: () => set({ reserved: {} }),
   selectedLane: null, // Room 3 line clicked in the 3D view (opens its reservation picker)
-  selectLane: (id) => set({ selectedLane: id, panel: "story", panelOpen: true }),
+  selectLane: (id) => set({ selectedLane: id, panel: "story", panelOpen: true, panelCollapsed: false }),
   hover: null, // pallet under the pointer: { d, h, info, flag, x, y, z }
   setHover: (hover) => set({ hover }),
   focusDest: null, // destination picked in the 3D view (index) or null
   setShowDestPaths: (showDestPaths) => set({ showDestPaths }),
   setFocusDest: (d) => set((st) => ({ focusDest: st.focusDest === d ? null : d })),
   panelOpen: false, // mobile: the centered Story / Numbers / Settings dialog
-  panel: "story", // story | numbers | settings
+  panel: "settings", // settings | numbers | story
+  panelCollapsed: pref("panelCollapsed", false), // desktop side panel: tabs only
+  setPanelCollapsed: (panelCollapsed) => {
+    savePref("panelCollapsed", panelCollapsed);
+    set({ panelCollapsed });
+  },
+  kpiCompact: pref("kpiCompact", null), // desktop KPI panel: null = auto (compact on laptop screens), true / false = user choice
+  setKpiCompact: (kpiCompact) => {
+    savePref("kpiCompact", kpiCompact);
+    set({ kpiCompact });
+  },
   capture: null, // set by the Scene: () => PNG data URL of a top-down render (used by print)
   setCapture: (capture) => set({ capture }),
 

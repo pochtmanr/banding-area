@@ -229,37 +229,70 @@
     place-items: stretch;
   }
 
+  /* grid items default to min-width:auto and would grow to the item strip's full length */
+  .inv-backdrop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .inv {
     height: 100%;
     width: 100%;
+    min-width: 0;
+    gap: var(--s2);
   }
 
   .inv-head {
+    align-items: center;
     padding-left: var(--s2);
+  }
+
+  .inv-title {
+    font-size: var(--fs-lg);
+  }
+
+  .inv-sub {
+    font-size: var(--fs-xs);
+    text-wrap: pretty;
   }
 
   .inv-body {
     display: flex;
     flex-direction: column;
+    gap: var(--s2);
+    min-width: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
   .inv-preview {
     flex: none;
-    height: min(42vh, 340px);
+    height: min(34vh, 300px);
     order: 1;
   }
 
+  /* items: one sideways strip of pills, edge to edge */
   .inv-list {
     flex: none;
     order: 2;
     display: flex;
-    gap: 2px;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    scrollbar-width: none;
     border-radius: calc(var(--r-ctl) + 0.5em + 0.5lh + var(--track-pad));
     scroll-snap-type: x proximity;
+    scroll-padding: var(--track-pad);
+  }
+
+  .inv-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .inv-li {
+    flex: none;
   }
 
   .inv-group {
@@ -269,6 +302,7 @@
   .inv-item {
     --r: var(--pill);
     width: auto;
+    white-space: nowrap;
     scroll-snap-align: start;
   }
 
@@ -285,6 +319,11 @@
     order: 3;
     max-height: none;
     overflow: visible;
+    padding: var(--s3);
+  }
+
+  .inv-dims {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   }
 }
 

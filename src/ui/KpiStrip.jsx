@@ -6,6 +6,7 @@ import { useT } from "../i18n/index.js";
 function openMachines() {
   const st = useStore.getState();
   st.setPanel("settings");
+  if (st.panelCollapsed) st.setPanelCollapsed(false);
   st.setPanelOpen(true);
   requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("machines")?.scrollIntoView({ behavior: "smooth", block: "start" })));
 }

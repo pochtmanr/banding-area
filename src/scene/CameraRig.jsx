@@ -1,11 +1,12 @@
 // Camera framing for the two views. "orbit": 3/4 perspective, damped OrbitControls, never under the floor.
 // "top": straight-down plan, rotation locked (pan + zoom only). Re-frames (animated along a spherical path,
 // or snapped under reduced motion) when the view, the layout bounds or the screen orientation change.
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { fitDistance, readInsets, useReducedMotion } from "./util.js";
+import { useStore } from "../state/store.js";
 
 const TOP_PHI = 1e-4;
 
@@ -26,12 +27,20 @@ export default function CameraRig({ box, view }) {
   const anim = useRef(null);
   const first = useRef(true);
   const aspect = size.width / Math.max(1, size.height);
+  // Minimising the side panel / compacting the KPIs changes the free screen area (CSS insets on .stage).
+  const panelCollapsed = useStore((s) => s.panelCollapsed);
+  const kpiCompact = useStore((s) => s.kpiCompact);
 
   // Keep the model centred in the part of the screen not covered by the UI overlay.
-  const ins = useMemo(() => {
-    const el = gl.domElement.closest(".stage") || gl.domElement.parentElement;
-    return readInsets(el, Math.max(1, size.width), Math.max(1, size.height));
-  }, [gl, size.width, size.height]);
+  // Read one frame later: the DOM root (which sets the data attributes the CSS insets key on) may commit after this one.
+  const readNow = () => readInsets(gl.domElement.closest(".stage") || gl.domElement.parentElement, Math.max(1, size.width), Math.max(1, size.height));
+  const [ins, setIns] = useState(readNow);
+  useLayoutEffect(() => {
+    setIns(readNow());
+    const id = requestAnimationFrame(() => setIns(readNow()));
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, size.width, size.height, panelCollapsed, kpiCompact]);
   const frac = useMemo(() => {
     const w = Math.max(1, size.width), h = Math.max(1, size.height);
     return { w: (w - ins.left - ins.right) / w, h: (h - ins.top - ins.bottom) / h };

@@ -56,6 +56,8 @@ export default {
     story: "Ablauf",
     numbers: "Zahlen",
     settings: "Einstellungen",
+    collapse: "Bereich verkleinern",
+    expand: "Bereich ausklappen",
   },
   dock: {
     aria: "Szenario und Wiedergabe",
@@ -245,6 +247,8 @@ export default {
 
   kpi: {
     stripAria: "Kapazität auf einen Blick",
+    showCompact: "Kompakte Ansicht",
+    showDetails: "Details anzeigen",
     machineLoad: {
       label: "Maschinenauslastung",
       needsMax: "Braucht {n} Maschinen; max. 3.",

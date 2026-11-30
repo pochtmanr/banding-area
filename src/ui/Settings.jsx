@@ -1,59 +1,24 @@
-import { useStore, DEST_COLORS, strategyOptions } from "../state/store.js";
+import { useStore, strategyOptions } from "../state/store.js";
 import { useT } from "../i18n/index.js";
 import NumberField from "./NumberField.jsx";
-import Segmented from "./Segmented.jsx";
 import ChoiceList from "./ChoiceList.jsx";
 import MachineList from "./MachineList.jsx";
-import DestinationToggle from "./DestinationToggle.jsx";
 
 export default function Settings({ model }) {
   const t = useT();
   const { dims, ops, layout } = model;
   const strategy = useStore((s) => s.strategy);
-  const codes = useStore((s) => s.destCodes);
   const djMoussa = useStore((s) => s.djMoussa);
-  const { setDims, setOps, setStrategy, setDestCode, setDjMoussa, reset } = useStore.getState();
+  const { setDims, setOps, setStrategy, setDjMoussa, reset } = useStore.getState();
 
   return (
     <div className="stack">
       <MachineList model={model} />
 
-      <section className="card" aria-labelledby="s-dest">
-        <h3 id="s-dest">{t("settings.destinations")}</h3>
-        <DestinationToggle />
-        <details className="codes">
-          <summary>{t("settings.editCodes")}</summary>
-          <div className="code-grid">
-            {codes.map((c, i) => (
-              <label key={i} className="code" style={{ "--dot": DEST_COLORS[i] }}>
-                <span className="dot" aria-hidden="true" />
-                <span className="sr-only">{t("settings.destCodeSr", { n: i + 1 })}</span>
-                <input value={c} maxLength={8} onChange={(e) => setDestCode(i, e.target.value.toUpperCase())} />
-              </label>
-            ))}
-          </div>
-        </details>
-      </section>
-
       <section className="card" aria-labelledby="s-room">
         <h3 id="s-room">{t("settings.rooms")}</h3>
         <NumberField label={t("settings.roomDepth")} confirm unit={t("settings.unitM")} value={dims.depth} min={3} max={20} step={0.1} onChange={(v) => setDims({ depth: v })} hint={t("settings.roomDepthHint")} />
         <NumberField label={t("settings.aisle")} confirm unit={t("settings.unitM")} value={dims.aisle} min={2} max={8} step={0.1} onChange={(v) => setDims({ aisle: v })} />
-        <div className="field">
-          <span className="field-label" id="s-orient">
-            {t("settings.orientation")}
-            <span className="flag">{t("field.toConfirm")}</span>
-          </span>
-          <Segmented
-            label={t("settings.orientation")}
-            value={dims.orientation}
-            onChange={(v) => setDims({ orientation: v })}
-            options={[
-              { value: "short", label: t("settings.orientShort") },
-              { value: "long", label: t("settings.orientLong") },
-            ]}
-          />
-        </div>
         <NumberField
           label={t("settings.laneDepth")}
           unit={t("settings.laneDepthUnit")}

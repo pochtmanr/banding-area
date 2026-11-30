@@ -11,6 +11,7 @@ import Panel from "./Panel.jsx";
 import MobileDock from "./MobileDock.jsx";
 import PanelDialog from "./PanelDialog.jsx";
 import { markMenuPrint } from "./PrintView.jsx";
+import Icon from "./Icon.jsx";
 
 function TitleBlock({ scenario }) {
   const t = useT();
@@ -101,6 +102,11 @@ export default function Shell() {
   const scenario = useStore((s) => s.scenario);
   const printing = useStore((s) => s.printing);
   const panelOpen = useStore((s) => s.panelOpen);
+  const panelCollapsed = useStore((s) => s.panelCollapsed);
+  const kpiCompactPref = useStore((s) => s.kpiCompact);
+  // 13–14" laptops (≈1280–1470 × 800–956): the full KPI tiles eat the floor plan, so default to the compact row.
+  const laptop = useMediaQuery("(max-width: 1535.98px), (max-height: 900px)");
+  const kpiCompact = kpiCompactPref ?? laptop;
   const t = useT();
   useShortcuts();
   // The mobile dialog flag can be set from shared code (KPI "Adjust", lane click); it means nothing on desktop.
@@ -115,13 +121,23 @@ export default function Shell() {
         {desktop ? (
           <>
             <TitleBlock scenario={scenario} />
-            <aside className="side-panel floating" aria-label={t("shell.panelAria")}>
+            <aside className="side-panel floating" data-collapsed={panelCollapsed || undefined} aria-label={t("shell.panelAria")}>
               <Panel model={model} />
             </aside>
             <div className="top-right">
               <Toolbar />
-              <div className="floating kpi-panel">
-                <KpiStrip kpis={model.kpis} ops={model.ops} />
+              <div className="floating kpi-panel" data-compact={kpiCompact || undefined}>
+                <KpiStrip kpis={model.kpis} ops={model.ops} compact={kpiCompact} />
+                <button
+                  type="button"
+                  className="icon-btn kpi-toggle"
+                  aria-pressed={!kpiCompact}
+                  aria-label={kpiCompact ? t("kpi.showDetails") : t("kpi.showCompact")}
+                  title={kpiCompact ? t("kpi.showDetails") : t("kpi.showCompact")}
+                  onClick={() => useStore.getState().setKpiCompact(!kpiCompact)}
+                >
+                  <Icon name={kpiCompact ? "expand" : "shrink"} size={16} />
+                </button>
               </div>
             </div>
             <div className="playbar floating">

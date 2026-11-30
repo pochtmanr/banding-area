@@ -371,9 +371,34 @@ button:disabled {
 }
 
 .kpi-panel {
+  position: relative;
   width: min(760px, calc(100vw - 380px - 3 * var(--edge) - 24px));
-  padding: var(--s4) var(--s4);
+  padding: var(--s4) calc(var(--s4) + 28px) var(--s4) var(--s4);
 }
+
+.kpi-toggle {
+  --py: 6px;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.kpi-toggle:hover:not(:disabled) {
+  color: var(--graphite);
+}
+
+/* compact: one slim row on laptop screens: label, value, status dot */
+.kpi-panel[data-compact] {
+  padding: 10px 44px 10px var(--s3);
+}
+
+.kpi-panel[data-compact] .kpi-toggle {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 
 /* ---------- KPI strip ---------- */
 .kpis {
@@ -503,38 +528,61 @@ button:disabled {
 }
 
 .kpis-compact {
-  gap: var(--s3) 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
 }
 
-.kpis-compact > .kpi {
-  padding-right: var(--s3);
+.kpis.kpis-compact > .kpi {
+  padding: 0 var(--s3);
+  border-left: 1px solid var(--line);
 }
 
-.kpis-compact > .kpi:nth-child(even) {
-  padding-left: var(--s3);
+.kpis.kpis-compact > .kpi:first-child {
+  padding-left: var(--s1);
+  border-left: 0;
 }
 
-.kpis-compact .kpi-value .num {
-  font-size: 1.5rem;
-}
-
-.kpis-compact .kpi-sub {
+.kpis-compact .kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--fs-xs);
 }
 
-.kpis-compact .meter,
-.kpis-compact > .kpi:not(:first-child) .kpi-sub {
-  display: none;
+.kpis-compact .kpi-label::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status, var(--line-strong));
 }
 
-@media (min-width: 640px) {
-  .kpis-compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .kpis-compact > .kpi:nth-child(3) {
-    border-left: 1px solid var(--line);
-    padding-left: var(--s3);
-  }
+.kpis-compact .kpi-label-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpis-compact .kpi-value {
+  flex-wrap: nowrap;
+  margin-top: 1px;
+}
+
+.kpis-compact .kpi-value .num {
+  font-size: 1.375rem;
+}
+
+.kpis-compact .kpi-unit {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-xs);
+}
+
+.kpis-compact .kpi-chip,
+.kpis-compact .meter,
+.kpis-compact .kpi-sub {
+  display: none;
 }
 
 /* ---------- side panel ---------- */
@@ -551,6 +599,27 @@ button:disabled {
 .panel-tabs .seg {
   display: flex;
   width: 100%;
+}
+
+/* tabs + minimise button */
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.panel-head .seg {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-toggle {
+  background: transparent;
+}
+
+/* minimised: just the tab bar, the floor plan gets the room */
+.side-panel[data-collapsed] {
+  bottom: auto;
 }
 
 .panel-body {
@@ -1754,6 +1823,14 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     --scene-inset-left: 415px;
     --scene-inset-bottom: 95px;
     --scene-inset-right: 24px;
+  }
+
+  .app:has(.kpi-panel[data-compact]) .stage {
+    --scene-inset-top: 150px;
+  }
+
+  .app:has(.side-panel[data-collapsed]) .stage {
+    --scene-inset-left: 24px;
   }
 }
 

@@ -177,9 +177,9 @@ export default function MobileDock({ model }) {
 
       <nav className="mdock-nav" aria-label={t("panel.tabsLabel")}>
         {[
-          ["story", "story"],
-          ["numbers", "numbers"],
           ["settings", "sliders"],
+          ["numbers", "numbers"],
+          ["story", "story"],
         ].map(([id, icon]) => (
           <button key={id} type="button" className="mdock-nav-btn" onClick={() => openPanel(id)}>
             <Icon name={icon} size={18} />

@@ -4,27 +4,53 @@ import Segmented from "./Segmented.jsx";
 import Story from "./Story.jsx";
 import Numbers from "./Numbers.jsx";
 import Settings from "./Settings.jsx";
+import Icon from "./Icon.jsx";
 
-// Tabs + tab content. Used by the desktop side panel (the mobile dialog has its own tabs: PanelDialog.jsx).
+// Settings first (most used), story last. Shared with the mobile dialog.
+export function panelTabs(t) {
+  return [
+    { value: "settings", label: t("panel.settings") },
+    { value: "numbers", label: t("panel.numbers") },
+    { value: "story", label: t("panel.story") },
+  ];
+}
+
+// Desktop side panel: tabs + tab content. Collapsible to just the tab bar so the floor plan gets the room.
 export default function Panel({ model }) {
   const panel = useStore((s) => s.panel);
   const setPanel = useStore((s) => s.setPanel);
+  const collapsed = useStore((s) => s.panelCollapsed);
+  const setCollapsed = useStore((s) => s.setPanelCollapsed);
   const t = useT();
-  const TABS = [
-    { value: "story", label: t("panel.story") },
-    { value: "numbers", label: t("panel.numbers") },
-    { value: "settings", label: t("panel.settings") },
-  ];
+  const pick = (v) => {
+    setPanel(v);
+    if (collapsed) setCollapsed(false);
+  };
   return (
     <>
-      <div className="panel-tabs">
-        <Segmented label={t("panel.tabsLabel")} value={panel} onChange={setPanel} options={TABS} tabs idBase="sec" />
+      <div className="panel-tabs panel-head">
+        <Segmented label={t("panel.tabsLabel")} value={panel} onChange={pick} options={panelTabs(t)} tabs idBase="sec" />
+        <button
+          type="button"
+          className="icon-btn panel-toggle"
+          aria-expanded={!collapsed}
+          aria-controls="sec-body"
+          aria-label={collapsed ? t("panel.expand") : t("panel.collapse")}
+          title={collapsed ? t("panel.expand") : t("panel.collapse")}
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          <Icon name={collapsed ? "chevronDown" : "chevronUp"} />
+        </button>
       </div>
-      <div className="panel-body" role="tabpanel" id={`sec-panel-${panel}`} aria-labelledby={`sec-tab-${panel}`} tabIndex={0}>
-        {panel === "story" && <Story model={model} />}
-        {panel === "numbers" && <Numbers model={model} />}
-        {panel === "settings" && <Settings model={model} />}
-      </div>
+      {!collapsed && (
+        <div className="panel-body" id="sec-body" role="tabpanel" aria-labelledby={`sec-tab-${panel}`} tabIndex={0}>
+          <div id={`sec-panel-${panel}`}>
+            {panel === "story" && <Story model={model} />}
+            {panel === "numbers" && <Numbers model={model} />}
+            {panel === "settings" && <Settings model={model} />}
+          </div>
+        </div>
+      )}
     </>
   );
 }

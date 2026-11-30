@@ -7,6 +7,7 @@ import Numbers from "./Numbers.jsx";
 import Settings from "./Settings.jsx";
 import KpiStrip from "./KpiStrip.jsx";
 import Icon from "./Icon.jsx";
+import { panelTabs } from "./Panel.jsx";
 
 // Mobile/tablet: Story / Numbers / Settings in a centered modal (native <dialog>: focus trap, Esc, top layer).
 export default function PanelDialog({ model }) {
@@ -31,11 +32,7 @@ export default function PanelDialog({ model }) {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [panel]);
 
-  const TABS = [
-    { value: "story", label: t("panel.story") },
-    { value: "numbers", label: t("panel.numbers") },
-    { value: "settings", label: t("panel.settings") },
-  ];
+  const TABS = panelTabs(t);
 
   return (
     <dialog
